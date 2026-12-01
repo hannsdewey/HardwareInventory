@@ -1,0 +1,15 @@
+<?php
+
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\StockMovementController;
+use Illuminate\Support\Facades\Route;
+
+
+Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+Route::patch('/products/{product}/stock-out',[ProductController::class, 'stockOut'])->name('products.stock-out');
+Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+Route::get('/movements', [StockMovementController::class, 'index'])->name('movements.index');

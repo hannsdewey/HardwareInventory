@@ -1,0 +1,108 @@
+@extends('layouts.app')
+
+@section('title', 'Hardware Store Inventory')
+
+@section('content')
+    <div class="max-w-6xl mx-auto space-y-6">
+        <h1 class="text-2xl font-bold text-emerald-700">Hardware Store Inventory (CRUD)</h1>
+
+        @if (session('success'))
+            <div class="p-4 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="p-4 rounded-lg bg-red-100 border border-red-300 text-red-800">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="p-4 rounded-lg bg-red-100 border border-red-300 text-red-800">
+                <ul class="list-disc list-inside text-sm">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form action="{{ route('products.store') }}" method="POST" class="bg-white p-4 rounded-xl shadow-sm flex flex-wrap gap-3 items-center">
+            @csrf
+            <input type="text" name="sku" value="{{ old('sku') }}" placeholder="SKU (e.g. CEM-01)" class="border rounded-lg px-3 py-2 flex-1 min-w-[140px]">
+            <input type="text" name="name" value="{{ old('name') }}" placeholder="Product Name" class="border rounded-lg px-3 py-2 flex-1 min-w-[160px]">
+            <input type="number" step="0.01" name="price" value="{{ old('price') }}" placeholder="Price (PHP)" class="border rounded-lg px-3 py-2 w-36">
+            <input type="number" name="stock" value="{{ old('stock') }}" placeholder="Stock" class="border rounded-lg px-3 py-2 w-28">
+            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg">
+                + Add Item
+            </button>
+        </form>
+
+        <form action="{{ route('products.index') }}" method="GET" class="flex gap-3">
+            <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search by SKU or Product Name..." class="border rounded-lg px-4 py-2 flex-1 bg-white">
+            <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-5 py-2 rounded-lg">
+                Search
+            </button>
+        </form>
+
+        <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b text-xs uppercase text-slate-500">
+                        <th class="py-3 px-4">SKU</th>
+                        <th class="py-3 px-4">Name</th>
+                        <th class="py-3 px-4">Price</th>
+                        <th class="py-3 px-4">Stock</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y text-sm">
+                    @forelse ($products as $product)
+                        <tr>
+                            <td class="py-3 px-4 font-mono text-slate-600">{{ $product->sku }}</td>
+                            <td class="py-3 px-4 font-semibold text-slate-900">{{ $product->name }}</td>
+                            <td class="py-3 px-4">₱{{ number_format($product->price, 2) }}</td>
+                            <td class="py-3 px-4 {{ $product->stock <= 10 ? 'text-red-600 font-bold' : 'text-slate-700' }}">
+    {{ $product->stock }}
+</td>
+                            <td class="py-3 px-4">
+                                <div class="flex justify-end gap-2">
+                                    <form action="{{ route('products.update', $product) }}" method="POST">
+                                        @csrf
+                                        @method('PUT')
+                                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-md">
+                                            +1 Stock
+                                        </button>
+                                    </form>
+
+                                    <form action="{{ route('products.stock-out', $product) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-md">
+                                            -1 Stock
+                                        </button>
+                                    </form>
+
+                                    <form action="{{ route('products.destroy', $product) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-1.5 rounded-md">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="py-6 px-4 text-center text-slate-500">
+                                No products found.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endsection
