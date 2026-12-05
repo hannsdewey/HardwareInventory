@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="max-w-6xl mx-auto space-y-6">
-        <h1 class="text-2xl font-bold text-emerald-700">Hardware Store Inventory (CRUD)</h1>
+        <h1 class="text-2xl font-bold text-emerald-700">Hardware Store Inventory</h1>
 
         @if (session('success'))
             <div class="p-4 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800">
@@ -36,6 +36,33 @@
             <input type="number" name="stock" value="{{ old('stock') }}" placeholder="Stock" class="border rounded-lg px-3 py-2 w-28">
             <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg">
                 + Add Item
+            </button>
+        </form>
+
+        <form id="adjustStockForm" action="" method="POST"
+              onsubmit="this.action = '{{ url('/products') }}/' + document.getElementById('adjust_product_id').value + '/adjust';"
+              class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-3 items-center">
+            @csrf
+            @method('PATCH')
+
+            <select id="adjust_product_id" class="border rounded-lg px-3 py-2 bg-white flex-1 min-w-[180px]" required>
+                <option value="">Select Product...</option>
+                @foreach ($products as $item)
+                    <option value="{{ $item->id }}">{{ $item->sku }} — {{ $item->name }} (Stock: {{ $item->stock }})</option>
+                @endforeach
+            </select>
+
+            <select name="direction" class="border rounded-lg px-3 py-2 bg-white w-36" required>
+                <option value="in">Stock In (+)</option>
+                <option value="out">Stock Out (-)</option>
+            </select>
+
+            <input type="number" name="quantity" min="1" placeholder="Qty" class="border rounded-lg px-3 py-2 w-24" required>
+
+            <input type="text" name="notes" placeholder="Reason / Note (optional)" class="border rounded-lg px-3 py-2 flex-1 min-w-[180px]">
+
+            <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-2 rounded-lg">
+                Apply Adjustment
             </button>
         </form>
 

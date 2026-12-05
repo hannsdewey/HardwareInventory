@@ -53,6 +53,8 @@ class ProductController extends Controller
     // 3. UPDATE
     public function update(Request $request, Product $product)
     {
+
+    // <--- ADDED: wraps +1 stock update + stock_in log together
         DB::transaction(function () use ($product) {
             $before = $product->stock;
             $after = $before + 1;
@@ -74,13 +76,58 @@ class ProductController extends Controller
         return redirect()->route('products.index')->with('success', 'Stock updated!');
     }
 
-    // 4. STOCK OUT
+// 4. CUSTOM QUANTITY ADJUSTMENT (IN / OUT)
+    public function adjustStock(Request $request, Product $product)
+    {
+        $validated = $request->validate([
+            'direction' => 'required|in:in,out',
+            'quantity'  => 'required|integer|min:1',
+            'notes'     => 'nullable|string|max:255',
+        ]);
+
+        $qty = (int) $validated['quantity'];
+
+        if ($validated['direction'] === 'out' && $product->stock < $qty) {
+            return redirect()
+                ->route('products.index')
+                ->with('error', "Cannot deduct {$qty}: only {$product->stock} unit(s) available in stock.");
+        }
+
+        DB::transaction(function () use ($product, $validated, $qty) {
+            $before = $product->stock;
+            $isStockIn = $validated['direction'] === 'in';
+
+            $after = $isStockIn ? $before + $qty : $before - $qty;
+            $change = $isStockIn ? $qty : -$qty;
+
+            $product->update([
+                'stock' => $after,
+            ]);
+
+            StockMovement::create([
+                'product_id'      => $product->id,
+                'type'            => $isStockIn ? 'stock_in' : 'stock_out',
+                'quantity_change' => $change,
+                'stock_before'    => $before,
+                'stock_after'     => $after,
+                'notes'           => $validated['notes'] ?: ($isStockIn ? "Stock in (+{$qty})" : "Stock out (-{$qty})"),
+            ]);
+        });
+
+        $message = $validated['direction'] === 'in'
+            ? "Added {$qty} unit(s) to {$product->name}."
+            : "Deducted {$qty} unit(s) from {$product->name}.";
+
+        return redirect()->route('products.index')->with('success', $message);
+    }
+
+    // 5. STOCK OUT
     public function stockOut(Product $product)
     {
         if ($product->stock <= 0) {
             return redirect()->route('products.index')->with('error', 'Cannot deduct stock: item is already out of stock.');
         }
-
+    // <--- ADDED: wraps -1 stock decrement + stock_out log together
         DB::transaction(function () use ($product) {
             $before = $product->stock;
             $product->decrement('stock');
@@ -99,7 +146,7 @@ class ProductController extends Controller
         return redirect()->route('products.index')->with('success', 'Stock Deducted!');
     }
 
-    // 5. DELETE
+    // 6. DELETE
     public function destroy(Product $product)
     {
         $product->delete();
@@ -107,3 +154,4 @@ class ProductController extends Controller
         return redirect()->route('products.index')->with('success', 'Product deleted!');
     }
 }
+

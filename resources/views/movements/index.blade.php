@@ -5,11 +5,50 @@
 @section('content')
     <div class="max-w-6xl mx-auto space-y-6">
         <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold text-emerald-700">Stock Movements (Audit Log)</h1>
+            <h1 class="text-2xl font-bold text-emerald-700">Stock Movements</h1>
             <a href="{{ route('products.index') }}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
                 Back to Inventory
             </a>
         </div>
+
+        {{-- <--- UPDATED: Added search/filter form for Product SKU and Date --}}
+        <form action="{{ route('movements.index') }}" method="GET" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-3 items-end">
+            <div class="flex-1 min-w-[200px]">
+                <label for="sku" class="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                    Product SKU
+                </label>
+                <input
+                    type="text"
+                    id="sku"
+                    name="sku"
+                    value="{{ $sku ?? '' }}" {{-- <--- UPDATED: Preserves searched SKU after submitting --}}
+                    placeholder="e.g. CEM-01 or BLK-001"
+                    class="w-full border rounded-lg px-3 py-2 text-sm"
+                >
+            </div>
+
+            <div class="w-full sm:w-52">
+                <label for="date" class="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                    Date
+                </label>
+                <input
+                    type="date"
+                    id="date"
+                    name="date"
+                    value="{{ $date ?? '' }}" {{-- <--- UPDATED: Preserves selected date after submitting --}}
+                    class="w-full border rounded-lg px-3 py-2 text-sm"
+                >
+            </div>
+
+            <div class="flex gap-2">
+                <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                    Filter
+                </button>
+                <a href="{{ route('movements.index') }}" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-semibold px-4 py-2 rounded-lg">
+                    Reset
+                </a>
+            </div>
+        </form>
 
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -46,12 +85,17 @@
                     @empty
                         <tr>
                             <td colspan="7" class="py-6 px-4 text-center text-slate-500">
-                                No stock movements recorded yet. Add a product or click +1 / -1 Stock to see history here.
+                                No stock movements match your filter. {{-- <--- UPDATED: Reflects filtered/empty results --}}
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- <--- UPDATED: Added pagination links (1, 2, 3, Next/Prev) below the table --}}
+        <div>
+            {{ $movements->links() }}
         </div>
     </div>
 @endsection

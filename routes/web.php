@@ -13,3 +13,5 @@ Route::put('/products/{product}', [ProductController::class, 'update'])->name('p
 Route::patch('/products/{product}/stock-out',[ProductController::class, 'stockOut'])->name('products.stock-out');
 Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
 Route::get('/movements', [StockMovementController::class, 'index'])->name('movements.index');
+Route::patch('/products/{product}/adjust', [ProductController::class, 'adjustStock'])->name('products.adjust');
+
