@@ -10,7 +10,10 @@ class DashboardController extends Controller
     {
         $totalProducts = Product::count();
         $totalStock = Product::sum('stock');
-        $lowStockProducts = Product::where('stock', '<=', 10)->orderBy('stock', 'asc')->get();
+        $lowStockProducts = Product::with('category')
+            ->whereColumn('stock', '<=', 'reorder_level')
+            ->orderBy('stock', 'asc')
+            ->get();
         $lowStockCount = $lowStockProducts->count();
         $totalInventoryValue = Product::selectRaw('SUM(price * stock) as total_value')->value('total_value') ?? 0;
 

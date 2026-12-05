@@ -2,34 +2,49 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\StockMovement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
+
 class ProductController extends Controller
 {
-    // 1. READ + SEARCH
+   // 1. READ + SEARCH + CATEGORY FILTER
     public function index(Request $request)
     {
         $search = $request->input('search');
+        $categoryId = $request->input('category_id');
 
-        $products = Product::when($search, function ($query, $search) {
-            $query->where('name', 'like', "%{$search}%")
-                  ->orWhere('sku', 'like', "%{$search}%");
-        })->latest()->get();
+        $categories = Category::orderBy('name')->get();
 
-        return view('products.index', compact('products', 'search'));
+        $products = Product::with('category')
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('sku', 'like', "%{$search}%");
+                });
+            })
+            ->when($categoryId, function ($query, $categoryId) {
+                $query->where('category_id', $categoryId);
+            })
+            ->latest()
+            ->get();
+
+        return view('products.index', compact('products', 'categories', 'search', 'categoryId'));
     }
 
     // 2. CREATE
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'sku'   => 'required|unique:products,sku',
-            'name'  => 'required|string|max:255',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
+            'category_id'   => 'nullable|exists:categories,id',
+            'sku'           => 'required|unique:products,sku',
+            'name'          => 'required|string|max:255',
+            'price'         => 'required|numeric|min:0',
+            'stock'         => 'required|integer|min:0',
+            'reorder_level' => 'required|integer|min:0',
         ]);
 
         DB::transaction(function () use ($validated) {

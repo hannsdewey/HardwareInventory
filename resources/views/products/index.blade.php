@@ -34,14 +34,20 @@
             <input type="text" name="name" value="{{ old('name') }}" placeholder="Product Name" class="border rounded-lg px-3 py-2 flex-1 min-w-[160px]">
             <input type="number" step="0.01" name="price" value="{{ old('price') }}" placeholder="Price (PHP)" class="border rounded-lg px-3 py-2 w-36">
             <input type="number" name="stock" value="{{ old('stock') }}" placeholder="Stock" class="border rounded-lg px-3 py-2 w-28">
+            <select name="category_id" class="border rounded-lg px-3 py-2 bg-white min-w-[160px]">
+            <option value="">Select Category</option>
+            @foreach ($categories as $category)
+            <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
+            {{ $category->name }}</option>
+            @endforeach
+            </select>
+            <input type="number" name="reorder_level" min="0" value="{{ old('reorder_level', 10) }}" placeholder="Reorder At" class="border rounded-lg px-3 py-2 w-32">
             <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg">
                 + Add Item
             </button>
         </form>
 
-        <form id="adjustStockForm" action="" method="POST"
-              onsubmit="this.action = '{{ url('/products') }}/' + document.getElementById('adjust_product_id').value + '/adjust';"
-              class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-3 items-center">
+        <form id="adjustStockForm" action="" method="POST"onsubmit="this.action = '{{ url('/products') }}/' + document.getElementById('adjust_product_id').value + '/adjust';"class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-3 items-center">
             @csrf
             @method('PATCH')
 
@@ -89,10 +95,9 @@
                         <tr>
                             <td class="py-3 px-4 font-mono text-slate-600">{{ $product->sku }}</td>
                             <td class="py-3 px-4 font-semibold text-slate-900">{{ $product->name }}</td>
-                            <td class="py-3 px-4">₱{{ number_format($product->price, 2) }}</td>
-                            <td class="py-3 px-4 {{ $product->stock <= 10 ? 'text-red-600 font-bold' : 'text-slate-700' }}">
-    {{ $product->stock }}
-</td>
+                            <td class="py-3 px-4 {{ $product->stock <= $product->reorder_level ? 'text-red-600 font-bold' : 'text-slate-700' }}">
+                            {{ $product->stock }}<span class="text-xs font-normal text-slate-400">/ min {{ $product->reorder_level }}</span>
+                            </td>
                             <td class="py-3 px-4">
                                 <div class="flex justify-end gap-2">
                                     <form action="{{ route('products.update', $product) }}" method="POST">
