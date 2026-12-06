@@ -7,7 +7,7 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -167,6 +167,24 @@ class ProductController extends Controller
         $product->delete();
 
         return redirect()->route('products.index')->with('success', 'Product deleted!');
+    }
+    
+    // 7. EDIT PRODUCT DETAILS (WITHOUT CHANGING STOCK OR LOGGING A MOVEMENT)
+    public function updateDetails(Request $request, Product $product)
+    {
+        $validated = $request->validate([
+            'sku'           => ['required', 'string', 'max:50', Rule::unique('products', 'sku')->ignore($product->id)],
+            'name'          => 'required|string|max:255',
+            'category_id'   => 'nullable|exists:categories,id',
+            'price'         => 'required|numeric|min:0',
+            'reorder_level' => 'required|integer|min:0',
+        ]);
+
+        $product->update($validated);
+
+        return redirect()
+            ->route('products.index')
+            ->with('success', "Updated details for {$product->name}.");
     }
 }
 

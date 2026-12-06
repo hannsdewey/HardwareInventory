@@ -83,11 +83,11 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b text-xs uppercase text-slate-500">
-                        <th class="py-3 px-4">SKU</th>
+                        <th class="py-3 px-4 w-28">SKU</th>
                         <th class="py-3 px-4">Name</th>
-                        <th class="py-3 px-4">Price</th>
-                        <th class="py-3 px-4">Stock</th>
-                        <th class="py-3 px-4 text-right">Actions</th>
+                        <th class="py-3 px-4 w-28">Price</th>
+                        <th class="py-3 px-4 w-36">Stock</th>
+                        <th class="py-3 px-4 w-64 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y text-sm">
@@ -95,11 +95,12 @@
                         <tr>
                             <td class="py-3 px-4 font-mono text-slate-600">{{ $product->sku }}</td>
                             <td class="py-3 px-4 font-semibold text-slate-900">{{ $product->name }}</td>
+                            <td class="py-3 px-4 font-mono text-slate-600">₱{{ $product->price }}</td>
                             <td class="py-3 px-4 {{ $product->stock <= $product->reorder_level ? 'text-red-600 font-bold' : 'text-slate-700' }}">
                             {{ $product->stock }}<span class="text-xs font-normal text-slate-400">/ min {{ $product->reorder_level }}</span>
                             </td>
-                            <td class="py-3 px-4">
-                                <div class="flex justify-end gap-2">
+                            <td class="py-3 px-4 whitespace-nowrap">
+                                <div class="flex items-center justify-end gap-1.5">
                                     <form action="{{ route('products.update', $product) }}" method="POST">
                                         @csrf
                                         @method('PUT')
@@ -115,6 +116,19 @@
                                             -1 Stock
                                         </button>
                                     </form>
+
+                                    <button
+                                        type="button"
+                                        onclick="openEditModal(this)"
+                                        data-url="{{ route('products.updateDetails', $product) }}"
+                                        data-sku="{{ $product->sku }}"
+                                        data-name="{{ $product->name }}"
+                                        data-category-id="{{ $product->category_id ?? '' }}"
+                                        data-price="{{ $product->price }}"
+                                        data-reorder-level="{{ $product->reorder_level }}"
+                                        class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+                                        Edit
+                                    </button>
 
                                     <form action="{{ route('products.destroy', $product) }}" method="POST">
                                         @csrf
@@ -137,4 +151,87 @@
             </table>
         </div>
     </div>
+
+    <!-------- Edit Product Modal -------->
+    <div id="editProductModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white w-full max-w-lg rounded-xl shadow-lg border border-slate-200 p-6 space-y-4">
+        <div class="flex items-center justify-between border-b pb-3">
+            <h2 class="text-lg font-bold text-slate-900">Edit Product Details</h2>
+            <button type="button" onclick="closeEditModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none">
+                &times;
+            </button>
+        </div>
+
+        <form id="editProductForm" action="" method="POST" class="space-y-4">
+            @csrf
+            @method('PATCH')
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="edit_sku" class="block text-xs font-semibold uppercase text-slate-500 mb-1">SKU</label>
+                    <input type="text" id="edit_sku" name="sku" required class="w-full border rounded-lg px-3 py-2 text-sm font-mono">
+                </div>
+
+                <div>
+                    <label for="edit_category_id" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Category</label>
+                    <select id="edit_category_id" name="category_id" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+                        <option value="">No Category</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label for="edit_name" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Product Name</label>
+                <input type="text" id="edit_name" name="name" required class="w-full border rounded-lg px-3 py-2 text-sm">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="edit_price" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Price (₱)</label>
+                    <input type="number" step="0.01" min="0" id="edit_price" name="price" required class="w-full border rounded-lg px-3 py-2 text-sm">
+                </div>
+
+                <div>
+                    <label for="edit_reorder_level" class="block text-xs font-semibold uppercase text-slate-500 mb-1">Reorder Level</label>
+                    <input type="number" min="0" id="edit_reorder_level" name="reorder_level" required class="w-full border rounded-lg px-3 py-2 text-sm">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeEditModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-semibold px-4 py-2 rounded-lg">
+                    Cancel
+                </button>
+                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEditModal(button) {
+        const modal = document.getElementById('editProductModal');
+        const form = document.getElementById('editProductForm');
+
+        form.action = button.dataset.url;
+        document.getElementById('edit_sku').value = button.dataset.sku;
+        document.getElementById('edit_name').value = button.dataset.name;
+        document.getElementById('edit_category_id').value = button.dataset.categoryId;
+        document.getElementById('edit_price').value = button.dataset.price;
+        document.getElementById('edit_reorder_level').value = button.dataset.reorderLevel;
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+        const modal = document.getElementById('editProductModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+</script>
 @endsection
