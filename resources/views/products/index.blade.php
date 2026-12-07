@@ -153,6 +153,7 @@
     </div>
 
     <!-------- Edit Product Modal -------->
+    
     <div id="editProductModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white w-full max-w-lg rounded-xl shadow-lg border border-slate-200 p-6 space-y-4">
         <div class="flex items-center justify-between border-b pb-3">

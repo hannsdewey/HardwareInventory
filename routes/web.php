@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StockMovementController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,4 +16,5 @@ Route::delete('/products/{product}', [ProductController::class, 'destroy'])->nam
 Route::get('/movements', [StockMovementController::class, 'index'])->name('movements.index');
 Route::patch('/products/{product}/adjust', [ProductController::class, 'adjustStock'])->name('products.adjust');
 Route::patch('/products/{product}/details', [ProductController::class, 'updateDetails'])->name('products.updateDetails');
+Route::get('/reports/lowstock', [ReportController::class, 'lowstock'])->name('reports.index');
 
