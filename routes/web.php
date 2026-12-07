@@ -17,4 +17,4 @@ Route::get('/movements', [StockMovementController::class, 'index'])->name('movem
 Route::patch('/products/{product}/adjust', [ProductController::class, 'adjustStock'])->name('products.adjust');
 Route::patch('/products/{product}/details', [ProductController::class, 'updateDetails'])->name('products.updateDetails');
 Route::get('/reports/lowstock', [ReportController::class, 'lowstock'])->name('reports.index');
-
+Route::get('/reports/low-stock/export', [ReportController::class, 'exportLowStockCsv'])->name('reports.lowStock.export');

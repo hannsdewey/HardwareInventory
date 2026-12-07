@@ -5,10 +5,17 @@
 @section('content')
     <div class="max-w-6xl mx-auto space-y-6">
         <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold text-emerald-700">Low Stock Reorder Report</h1>
-            <a href="{{ route('products.index') }}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
-                Go to Inventory
-            </a>
+            <h1 class="text-2xl font-bold text-slate-900">Low Stock Reorder Report</h1>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('reports.lowStock.export') }}"
+                   class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                    Export CSV
+                </a>
+                <a href="{{ route('products.index') }}"
+                   class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                    Go to Inventory
+                </a>
+            </div>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
