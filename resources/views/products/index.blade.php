@@ -83,11 +83,12 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b text-xs uppercase text-slate-500">
-                        <th class="py-3 px-4 w-28">SKU</th>
+                        <th class="py-3 px-4">SKU</th>
                         <th class="py-3 px-4">Name</th>
-                        <th class="py-3 px-4 w-28">Price</th>
-                        <th class="py-3 px-4 w-36">Stock</th>
-                        <th class="py-3 px-4 w-64 text-right">Actions</th>
+                        <th class="py-3 px-4">Category</th>
+                        <th class="py-3 px-4">Price</th>
+                        <th class="py-3 px-4">Stock</th>
+                        <th class="py-3 px-4">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y text-sm">
@@ -95,12 +96,13 @@
                         <tr>
                             <td class="py-3 px-4 font-mono text-slate-600">{{ $product->sku }}</td>
                             <td class="py-3 px-4 font-semibold text-slate-900">{{ $product->name }}</td>
+                            <td class="py-3 px-4 font-mono text-slate-600">{{ $product->category?->name ?? 'Uncategorized' }}</td>
                             <td class="py-3 px-4 font-mono text-slate-600">₱{{ $product->price }}</td>
                             <td class="py-3 px-4 {{ $product->stock <= $product->reorder_level ? 'text-red-600 font-bold' : 'text-slate-700' }}">
                             {{ $product->stock }}<span class="text-xs font-normal text-slate-400">/ min {{ $product->reorder_level }}</span>
                             </td>
                             <td class="py-3 px-4 whitespace-nowrap">
-                                <div class="flex items-center justify-end gap-1.5">
+                                <div class="flex items-center justify-start gap-1.5">
                                     <form action="{{ route('products.update', $product) }}" method="POST">
                                         @csrf
                                         @method('PUT')

@@ -57,6 +57,7 @@
                         <th class="py-3 px-4">Date & Time</th>
                         <th class="py-3 px-4">SKU</th>
                         <th class="py-3 px-4">Product</th>
+                        <th class="py-3 px-4">Category</th>
                         <th class="py-3 px-4">Type</th>
                         <th class="py-3 px-4">Change</th>
                         <th class="py-3 px-4">Before &rarr; After</th>
@@ -69,6 +70,7 @@
                             <td class="py-3 px-4 text-slate-500">{{ $movement->created_at->format('M d, Y h:i A') }}</td>
                             <td class="py-3 px-4 font-mono text-slate-600">{{ $movement->product->sku ?? 'N/A' }}</td>
                             <td class="py-3 px-4 font-semibold text-slate-900">{{ $movement->product->name ?? 'Deleted Item' }}</td>
+                            <td class="py-3 px-4 font-mono text-slate-600">{{ $product->category?->name ?? 'Uncategorized' }}</td>
                             <td class="py-3 px-4">
                                 <span class="px-2 py-1 rounded text-xs font-semibold {{ $movement->quantity_change >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
                                     {{ strtoupper(str_replace('_', ' ', $movement->type)) }}

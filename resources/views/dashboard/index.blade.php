@@ -63,7 +63,7 @@
                 </tbody>
             </table>
         </div>
-        
+
          <!--------- Recent Stock Movements Section ----->
 
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
@@ -79,6 +79,7 @@
                     <tr class="border-b text-xs uppercase text-slate-500">
                         <th class="py-3 px-5">Time</th>
                         <th class="py-3 px-5">Product</th>
+                        <th class="py-3 px-5">Category</th>
                         <th class="py-3 px-5">Type</th>
                         <th class="py-3 px-5">Change</th>
                         <th class="py-3 px-5">Before &rarr; After</th>
@@ -86,12 +87,14 @@
                 </thead>
                 <tbody class="divide-y text-sm">
                     @forelse ($recentMovements as $movement)
+                    
                         <tr>
                             <td class="py-3 px-5 text-slate-500">{{ $movement->created_at->format('M d, h:i A') }}</td>
                             <td class="py-3 px-5 font-semibold text-slate-900">
                                 {{ $movement->product->name ?? 'Deleted Item' }}
                                 <span class="font-mono text-xs font-normal text-slate-500">({{ $movement->product->sku ?? 'N/A' }})</span>
                             </td>
+                            <td class="py-3 px-4 font-mono text-slate-600">{{ $product->category?->name ?? 'Uncategorized' }}</td>
                             <td class="py-3 px-5">
                                 <span class="px-2 py-1 rounded text-xs font-semibold {{ $movement->quantity_change >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
                                     {{ strtoupper(str_replace('_', ' ', $movement->type)) }}
