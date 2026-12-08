@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\StockMovementController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,3 +19,7 @@ Route::patch('/products/{product}/adjust', [ProductController::class, 'adjustSto
 Route::patch('/products/{product}/details', [ProductController::class, 'updateDetails'])->name('products.updateDetails');
 Route::get('/reports/lowstock', [ReportController::class, 'lowstock'])->name('reports.index');
 Route::get('/reports/low-stock/export', [ReportController::class, 'exportLowStockCsv'])->name('reports.lowStock.export');
+Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
